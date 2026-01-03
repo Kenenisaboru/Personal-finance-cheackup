@@ -3,68 +3,315 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pocket-CFO Ultimate</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Pocket-CFO Ultimate | Professional Finance Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-    <h2>Pocket-CFO <span style="font-size: 0.6em; color: #777;">Ultimate</span></h2>
-
     <div class="container">
-        <h4>Current Balance</h4>
-        <h1 id="balance">$0.00</h1>
-
-        <div class="inc-exp-container">
-            <div>
-                <h4>Income</h4>
-                <p id="money-plus" class="money plus">+$0.00</p>
-            </div>
-            <div>
-                <h4>Expense</h4>
-                <p id="money-minus" class="money minus">-$0.00</p>
-            </div>
-        </div>
-
-        <div class="chart-container">
-            <canvas id="expenseChart"></canvas>
-        </div>
-
-        <h3>History</h3>
-        <ul id="list" class="list">
-            </ul>
-
-        <h3>Add Transaction</h3>
-        <form id="form">
-            <div class="form-control">
-                <label for="text">Description</label>
-                <input type="text" id="text" placeholder="e.g. Weekly Groceries" />
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <div class="logo-text">
+                    <h1>Pocket-CFO Ultimate</h1>
+                    <p>Professional Financial Management System</p>
+                </div>
             </div>
             
-            <div class="form-control">
-                <label for="category">Category</label>
-                <select id="category">
-                    <option value="General">General</option>
-                    <option value="Food">Food & Dining</option>
-                    <option value="Rent">Rent & Utilities</option>
-                    <option value="Transport">Transport</option>
-                    <option value="Entertainment">Entertainment</option>
-                    <option value="Salary">Salary (Income)</option>
-                    <option value="Investments">Investments</option>
+            <div class="header-controls">
+                <button class="btn btn-secondary" id="exportBtn">
+                    <i class="fas fa-file-export"></i> Export Report
+                </button>
+                <button class="btn btn-secondary" id="insightsBtn">
+                    <i class="fas fa-lightbulb"></i> Insights
+                </button>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-moon"></i>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                    <i class="fas fa-sun"></i>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Dashboard Summary Cards -->
+        <div class="dashboard-grid">
+            <div class="summary-card balance-card">
+                <div class="card-header">
+                    <h3>Total Balance</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                </div>
+                <div class="amount" id="balance">$12,458.75</div>
+                <div class="change positive">
+                    <i class="fas fa-arrow-up"></i> 12.5% from last month
+                </div>
+            </div>
+            
+            <div class="summary-card income-card">
+                <div class="card-header">
+                    <h3>Total Income</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                </div>
+                <div class="amount" id="money-plus">$8,250.00</div>
+                <div class="change positive">
+                    <i class="fas fa-arrow-up"></i> 8.2% from last month
+                </div>
+            </div>
+            
+            <div class="summary-card expense-card">
+                <div class="card-header">
+                    <h3>Total Expenses</h3>
+                    <div class="card-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                </div>
+                <div class="amount" id="money-minus">$3,791.25</div>
+                <div class="change negative">
+                    <i class="fas fa-arrow-down"></i> 5.3% from last month
+                </div>
+            </div>
+            
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-header">
+                    <h3>Financial Overview</h3>
+                    <div class="chart-tabs">
+                        <div class="chart-tab active" data-chart="expenses">Expenses</div>
+                        <div class="chart-tab" data-chart="income">Income</div>
+                        <div class="chart-tab" data-chart="balance">Balance Trend</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="financeChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Budget Section -->
+            <div class="budget-section">
+                <div class="card-header">
+                    <h3>Budget Tracking</h3>
+                    <button class="btn-icon" id="editBudgetBtn">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </div>
+                
+                <div class="budget-progress">
+                    <div class="budget-item">
+                        <div class="budget-header">
+                            <span>Food & Dining</span>
+                            <span>$420 / $600</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill food" style="width: 70%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="budget-item">
+                        <div class="budget-header">
+                            <span>Transportation</span>
+                            <span>$180 / $300</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill transport" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="budget-item">
+                        <div class="budget-header">
+                            <span>Entertainment</span>
+                            <span>$120 / $200</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill entertainment" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="budget-item">
+                        <div class="budget-header">
+                            <span>Shopping</span>
+                            <span>$350 / $500</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill food" style="width: 70%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 25px;">
+                    <h4 style="margin-bottom: 10px;">Monthly Budget</h4>
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span>$1,070 / $1,600</span>
+                        <span style="font-weight: 700; color: #0a7029;">$530 remaining</span>
+                    </div>
+                    <div class="progress-bar" style="margin-top: 10px;">
+                        <div class="progress-fill transport" style="width: 67%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Transactions -->
+            <div class="transactions-section">
+                <div class="transactions-header">
+                    <h3>Recent Transactions</h3>
+                    <div class="filters">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="income">Income</button>
+                        <button class="filter-btn" data-filter="expense">Expenses</button>
+                        <button class="filter-btn" data-filter="food">Food</button>
+                        <button class="filter-btn" data-filter="transport">Transport</button>
+                    </div>
+                </div>
+                
+                <div class="transactions-list" id="transactionsList">
+                    <!-- Transactions will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Add Transaction Form -->
+            <div class="form-section">
+                <h3 style="margin-bottom: 25px;">Add Transaction</h3>
+                
+                <form id="transactionForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="transactionType">Type</label>
+                            <select id="transactionType">
+                                <option value="expense">Expense</option>
+                                <option value="income">Income</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="transactionCategory">Category</label>
+                            <select id="transactionCategory">
+                                <option value="Food">Food & Dining</option>
+                                <option value="Transport">Transportation</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Rent">Rent & Utilities</option>
+                                <option value="Salary">Salary</option>
+                                <option value="Investments">Investments</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="transactionDescription">Description</label>
+                        <input type="text" id="transactionDescription" placeholder="e.g. Weekly Groceries, Paycheck, etc.">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="transactionAmount">Amount</label>
+                            <input type="number" id="transactionAmount" placeholder="0.00" step="0.01">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="transactionDate">Date</label>
+                            <input type="date" id="transactionDate">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus-circle"></i> Add Transaction
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Financial Insights -->
+            <div class="insights-section" id="insightsSection">
+                <div class="card-header">
+                    <h3>Financial Insights & Recommendations</h3>
+                </div>
+                
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <i class="fas fa-piggy-bank"></i>
+                        <h4>Savings Rate</h4>
+                        <p>Your savings rate is 32% this month, which is excellent! Keep it up to reach your financial goals faster.</p>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <i class="fas fa-chart-pie"></i>
+                        <h4>Top Spending Category</h4>
+                        <p>Food & Dining is your highest expense category at 28% of total spending. Consider meal planning to reduce costs.</p>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <i class="fas fa-bullseye"></i>
+                        <h4>Budget Status</h4>
+                        <p>You have $530 remaining in your monthly budget. You're on track to stay within your spending limits.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer>
+            <p>Pocket-CFO Ultimate | Professional Financial Management System © 2023</p>
+            <p>Designed for Hackathon competion | All data is stored locally in your browser</p>
+             <p>Kenenisa Boru | Zemanay Hackathons</p>
+        </footer>
+    </div>
+    
+    <!-- Export Modal -->
+    <div class="modal" id="exportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Export Financial Report</h3>
+                <button class="close-modal" id="closeExportModal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="exportType">Export Format</label>
+                <select id="exportType">
+                    <option value="csv">CSV (Spreadsheet)</option>
+                    <option value="pdf">PDF Document</option>
+                    <option value="json">JSON Data</option>
                 </select>
             </div>
-
-            <div class="form-control">
-                <label for="date">Date</label>
-                <input type="date" id="date" />
+            
+            <div class="form-group">
+                <label for="exportRange">Time Range</label>
+                <select id="exportRange">
+                    <option value="all">All Transactions</option>
+                    <option value="month">This Month</option>
+                    <option value="quarter">This Quarter</option>
+                    <option value="year">This Year</option>
+                </select>
             </div>
-
-            <div class="form-control">
-                <label for="amount">Amount <br />
-                (negative = expense, positive = income)</label>
-                <input type="number" id="amount" placeholder="e.g. -50 or 2000" />
+            
+            <button class="btn btn-primary" id="confirmExport">
+                <i class="fas fa-download"></i> Export Report
+            </button>
+        </div>
+    </div>
+    
+    <!-- Budget Edit Modal -->
+    <div class="modal" id="budgetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Monthly Budgets</h3>
+                <button class="close-modal" id="closeBudgetModal">&times;</button>
             </div>
-            <button class="btn">Add Transaction</button>
-        </form>
+            
+            <div id="budgetFormContainer">
+                <!-- Budget form will be dynamically generated -->
+            </div>
+            
+            <button class="btn btn-primary" id="saveBudgetBtn">
+                <i class="fas fa-save"></i> Save Budgets
+            </button>
+        </div>
     </div>
 
     <script src="script.js"></script>
